@@ -80,8 +80,8 @@ export async function queryShopee({ app, secret, query }, send = fetch) {
 }
 
 export async function offers({ app, secret, keyword, page = 1 }, send = fetch) {
-  const args = ["page: " + page, "limit: 30"];
-  if (keyword) args.push("keyword: " + JSON.stringify(keyword));
+  const args = ["page: " + page, keyword ? "limit: 10" : "limit: 30"];
+  if (keyword) args.push("keyword: " + JSON.stringify(keyword), "sortType: 1");
   const query =
     "query { productOfferV2(" +
     args.join(", ") +

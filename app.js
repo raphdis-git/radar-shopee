@@ -4,6 +4,10 @@ const status = document.querySelector("#status");
 const updated = document.querySelector("#updated");
 const more = document.querySelector("#more");
 const pageSize = 20;
+const percent = new Intl.NumberFormat("pt-BR", {
+  style: "percent",
+  maximumFractionDigits: 2,
+});
 let catalog = null;
 let visibleCount = pageSize;
 
@@ -28,7 +32,16 @@ function render() {
     arrow.textContent = "↗";
     arrow.setAttribute("aria-hidden", "true");
     link.append(label, arrow);
-    row.append(link);
+    const metrics = document.createElement("div");
+    metrics.className = "metrics";
+    const commission = document.createElement("strong");
+    commission.textContent = Number.isFinite(product.commissionPct)
+      ? "Até " + percent.format(product.commissionPct / 100) + " de comissão"
+      : "Comissão: sem dados";
+    const competition = document.createElement("span");
+    competition.textContent = "Afiliados: sem dados · Vídeos de afiliados: sem dados";
+    metrics.append(commission, competition);
+    row.append(link, metrics);
     products.append(row);
   }
 
@@ -56,7 +69,8 @@ async function loadCatalog() {
     const { collectedAt, items } = await response.json();
     if (!Array.isArray(items)) throw Error("catálogo inválido");
     catalog = items
-      .filter((item) => item && typeof item.name === "string" && /^\d+\.\d+$/.test(item.id))
+      .filter((item) => item && typeof item.name === "string" &&
+        typeof item.id === "string" && /^\d+\.\d+$/.test(item.id))
       .map((item) => ({ ...item, normalized: normalize(item.name) }));
     const date = new Date(collectedAt);
     if (Number.isFinite(date.getTime())) {

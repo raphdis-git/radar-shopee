@@ -12,6 +12,35 @@ const messages = {
   shopee: "A API da Shopee retornou um erro HTTP.",
 };
 
+async function sendWithDiagnostics(url, options) {
+  const response = await fetch(url, options);
+  console.log(`Shopee HTTP ${response.status}.`);
+  if (!response.ok) return response;
+
+  const payload = await response.clone().json().catch(() => null);
+  for (const error of (payload?.errors ?? []).slice(0, 3)) {
+    const code = String(error.extensions?.code ?? error.code ?? "");
+    if (/^\d{1,10}$/.test(code)) console.log(`Código GraphQL da Shopee: ${code}.`);
+
+    const message = typeof error.message === "string" ? error.message : "";
+    const fields = [
+      "productOfferV2", "itemId", "shopId", "productName", "commissionRate",
+      "priceMin", "sales", "pageInfo", "hasNextPage", "keyword", "page", "limit",
+      "sortType",
+    ].filter((field) => new RegExp(`\\b${field}\\b`, "i").test(message));
+
+    if (/cannot query field|unknown (field|argument)|is not defined|not found in type/i.test(message)) {
+      console.log("A API indicou um campo ou argumento desconhecido.");
+    } else if (/required|missing argument/i.test(message)) {
+      console.log("A API indicou um argumento obrigatório ausente ou inválido.");
+    } else if (/permission|forbidden|access denied|not allowed/i.test(message)) {
+      console.log("A API indicou restrição de acesso à operação.");
+    }
+    if (fields.length) console.log(`Campos mencionados: ${fields.join(", ")}.`);
+  }
+  return response;
+}
+
 if (!app || !secret) {
   console.error("Configure os secrets SHOPEE_APP_ID e SHOPEE_APP_SECRET.");
   process.exitCode = 1;
@@ -20,7 +49,7 @@ if (!app || !secret) {
   process.exitCode = 1;
 } else {
   try {
-    const { items, more } = await offers({ app, secret, keyword });
+    const { items, more } = await offers({ app, secret, keyword }, sendWithDiagnostics);
     console.log(`Consulta aceita. Ofertas válidas na primeira página: ${items.length}.`);
     console.log(`Há outra página: ${more ? "sim" : "não"}.`);
   } catch (error) {
@@ -31,3 +60,4 @@ if (!app || !secret) {
     process.exitCode = 1;
   }
 }
+

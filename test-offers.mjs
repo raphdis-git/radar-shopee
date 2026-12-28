@@ -34,8 +34,13 @@ async function mock(url, options) {
     options.headers.Authorization,
     "SHA256 Credential=123, Timestamp=" + ts + ", Signature=" + expected,
   );
-  if (called === 1)
-    assert.ok(JSON.parse(options.body).query.includes(JSON.stringify(keyword)));
+  const query = JSON.parse(options.body).query;
+  if (called === 1) {
+    assert.ok(query.includes(`page: 1, limit: 10, keyword: ${JSON.stringify(keyword)}, sortType: 1`));
+  }
+  if (called === 2) {
+    assert.ok(query.includes("productOfferV2(page: 1, limit: 30)"));
+  }
   if (fail)
     return Response.json({
       errors: [{ message: "fixture", extensions: { code: 10020 } }],
@@ -93,3 +98,4 @@ assert.deepEqual(await (await run(auth)).json(), { error: "credenciais" });
 console.log(
   "Consultas simuladas, autorização, importação de taxas e rotina diária verificadas.",
 );
+

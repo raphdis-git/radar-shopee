@@ -6,7 +6,7 @@ A integração foi testada com respostas simuladas. A documentação do portal b
 
 1. No repositório, abra **Settings → Secrets and variables → Actions → Secrets**. Crie `SHOPEE_APP_ID` e `SHOPEE_APP_SECRET` com os valores de **Meu API** no portal de afiliados.
 2. Abra **Actions → Testar busca real da Shopee → Run workflow** e informe uma palavra-chave genérica, como `tapete`. Em um repositório público, trate as entradas e os logs da execução como públicos.
-3. Abra a etapa **Consultar a API de Afiliados**. Ela informa quantas ofertas válidas apareceram na primeira página e se há outra página.
+3. Abra a etapa **Consultar a API de Afiliados**. Ela examina até 10 páginas da listagem geral da Shopee e registra quantas ofertas correspondem ao filtro aplicado pelo Radar.
 
 Este teste usa a mesma função de consulta do Radar e pode ser executado antes de configurar o Supabase.
 
@@ -40,7 +40,7 @@ Atualize o frontend pelo fluxo Radar no GitHub Actions conforme o README. O pain
 
 1. Entre no Radar com a conta indicada em RADAR_OWNER_ID.
 2. Em Ofertas da Shopee, pesquise um item conhecido. Comece por uma palavra simples como organizador.
-3. Compare nome, preço mínimo, vendas e comissão com o mesmo anúncio no portal. O código interpreta commissionRate como fração decimal, convertendo 0,15 em 15%. Cada página de até 30 itens é ordenada separadamente. Os links são para consulta do anúncio, sem atribuição de afiliado.
+3. Compare nome, preço mínimo, vendas e comissão com o mesmo anúncio no portal. O código interpreta commissionRate como fração decimal, convertendo 0,15 em 15%. O Radar filtra os nomes na página de até 10 itens da listagem geral. Use **Próxima página** para procurar correspondências em mais ofertas. Os links são para consulta do anúncio, sem atribuição de afiliado.
 4. Toque em Importar e confira os dados de concorrência na Shopee. A consulta atual não traz as contagens de afiliados e vídeos. Com campos em branco, o produto fica pendente. Importar outra vez pelo mesmo identificador abre o cadastro correspondente.
 5. Se houver recusa de autenticação, confira o AppID, o segredo da API e a região. Em erro de consulta, confira os campos e permissões do productOfferV2 no guia da conta. Não compartilhe cabeçalhos assinados.
 
@@ -51,3 +51,4 @@ Ative Cron e pg_net no Supabase. Crie um token aleatório exclusivo para esta ro
 Execute supabase/agendar-ofertas.sql no SQL Editor administrativo. O horário sugerido é 09h45 UTC (06h45 de Brasília). O botão Última busca diária lê a primeira página da última execução bem-sucedida. Confira a data apresentada. Uma falha mantém o resultado anterior. Para pausar, desative radar-ofertas-shopee em Cron. O status do Cron confirma o envio à fila. Confira também o retorno HTTP da função e a data na tabela.
 
 A busca diária cria uma lista de sugestões e não altera automaticamente os produtos salvos. A seleção das 7h continua operando sobre os cadastros completos, sem atualizar suas comissões automaticamente. Geração no Flow, publicação no Shopee Vídeo e vínculo do produto dependem de integrações distintas.
+

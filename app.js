@@ -577,7 +577,9 @@ async function findOffers(mode) {
     lastKeyword = keyword;
     showOffers(
       body.items,
-      (keyword || "Geral") + " · Página " + page,
+      (keyword ? 'Filtro "' + keyword + '"' : "Geral") +
+        " · Página " + page +
+        (keyword && Number.isInteger(body.scanned) ? " · " + body.scanned + " analisadas nesta página" : ""),
       body.more,
     );
   } catch {
@@ -660,3 +662,4 @@ async function start() {
   }
 }
 start();
+

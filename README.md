@@ -28,7 +28,7 @@ Abra http://127.0.0.1:8080 e toque em Testar com exemplos fictícios. Sem variá
 1. Envie o conteúdo da pasta radar para a raiz do repositório, incluindo a pasta oculta .github. Use uma origem confiável, sem outros scripts de terceiros no mesmo domínio. A página e a configuração pública ficam acessíveis pela web. Os dados de cada conta são protegidos no Supabase.
 2. Em Settings → Pages, escolha GitHub Actions. Verifique a disponibilidade de Pages no plano e na visibilidade do repositório.
 3. Em Settings → Secrets and variables → Actions → Variables, defina SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY. Use o formato https://ID-DO-PROJETO.supabase.co e a chave publicável.
-4. Em Actions → Radar → Run workflow, selecione o branch de implantação. O fluxo é manual e bloqueia publicação sem configuração. Repita para publicar atualizações.
+4. Em Actions → Radar → Run workflow, selecione o branch de implantação. Com as duas variáveis vazias, o painel abre em modo demonstração e guarda dados apenas no navegador. Com as duas configuradas, o painel usa o Supabase. Repita para publicar atualizações.
 5. Abra o endereço HTTPS gerado no celular, entre e adicione à tela inicial pelo menu do navegador. No iPhone use Compartilhar no Safari. A versão hospedada requer internet.
 
 ## Conferir o funcionamento
@@ -48,3 +48,4 @@ A rotina mantém uma única seleção por usuário, com até cinco produtos, sem
 ## Antes de automatizar a publicação
 
 Confirme com o suporte da Shopee Brasil se afiliados podem publicar vídeos por API ou parceiro autorizado, vincular um produto com atribuição de comissão e consultar o status da publicação. Solicite a documentação dos indicadores de afiliados que promoveram o item e de vídeos da seção Aprenda com outros criadores. A aprovação da API de ofertas, por si só, não confirma esses recursos. Não cadastre senha ou cookies da Shopee no Radar.
+

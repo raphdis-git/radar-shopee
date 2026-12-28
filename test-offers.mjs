@@ -20,7 +20,7 @@ async function mock(url, options) {
   if (url.includes("rest/v1/radar_ofertas")) {
     const json = JSON.parse(options.body);
     assert.equal(json.owner_id, "titular");
-    assert.equal(json.produtos.length, 2);
+    assert.equal(json.produtos.length, 3);
     posted = true;
     return new Response();
   }
@@ -35,18 +35,14 @@ async function mock(url, options) {
     "SHA256 Credential=123, Timestamp=" + ts + ", Signature=" + expected,
   );
   const query = JSON.parse(options.body).query;
-  if (called === 1) {
-    assert.ok(query.includes(`page: 1, limit: 10, keyword: ${JSON.stringify(keyword)}, sortType: 1`));
-  }
-  if (called === 2) {
-    assert.ok(query.includes("productOfferV2(page: 1, limit: 30)"));
-  }
+  assert.ok(query.includes("productOfferV2(page: 1, limit: 10)"));
+  assert.ok(!query.includes("keyword:"));
   if (fail)
     return Response.json({
       errors: [{ message: "fixture", extensions: { code: 10020 } }],
     });
   const row = {
-    productName: "A",
+    productName: 'Cafe "Gelado"',
     itemId: 5,
     shopId: 9,
     commissionRate: "0.155",
@@ -61,6 +57,7 @@ async function mock(url, options) {
           row,
           { ...row, itemId: 6, commissionRate: "0.23" },
           { ...row, itemId: 7, commissionRate: null },
+          { ...row, itemId: 8, productName: "Chá", commissionRate: "0.32" },
         ],
         pageInfo: { hasNextPage: true },
       },
@@ -89,6 +86,7 @@ assert.deepEqual(
   [23, 15.5],
 );
 assert.equal(result.items[1].preco, 49.9);
+assert.equal(result.scanned, 3);
 assert.equal(result.more, true);
 assert.equal(posted, false);
 assert.equal((await run({ "x-radar-cron": env.RADAR_CRON_TOKEN })).status, 200);

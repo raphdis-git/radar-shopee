@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="manifest" href="./manifest.webmanifest" /><link
+    rel="apple-touch-icon"
+    href="icon192.png"
+  /><meta name="theme-color" content="#153e38" /><title>
+    Radar de produtos • Shopee Vídeo
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5ef;
+      color: #172f2e;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1050px;
+      margin: auto;
+      padding: 28px 4%;
+    }
+    header,
+    section,
+    details {
+      background: white;
+      border-radius: 16px;
+      margin: 14px 0;
+      padding: 22px;
+      border: 1px solid #dce3dc;
+    }
+    header {
+      background: #153e38;
+      color: white;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(25px, 5vw, 38px);
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 19px;
+    }
+    small,
+    label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    header small {
+      color: #c7f484;
+      letter-spacing: 2px;
+    }
+    .row,
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+    }
+    label {
+      flex: 1;
+      min-width: 110px;
+    }
+    .wide {
+      flex: 3;
+      min-width: min(240px, 100%);
+    }
+    input,
+    textarea,
+    button,
+    a.btn {
+      font: inherit;
+      border: 1px solid #c8d6cf;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: white;
+      color: inherit;
+      max-width: 100%;
+    }
+    input,
+    textarea {
+      width: 100%;
+      display: block;
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 400;
+    }
+    button,
+    a.btn {
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    button:hover,
+    a.btn:hover {
+      border-color: #498a63;
+      background: #e4f4d7;
+      color: #153e38;
+    }
+    .primary {
+      background: #c4f488;
+      color: #193e32;
+      border-color: transparent;
+    }
+    .green {
+      background: #153e38;
+      color: white;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .muted {
+      font-size: 14px;
+      color: #536967;
+    }
+    .tag {
+      display: inline-block;
+      background: #e3f5cf;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #224c34;
+    }
+    .warn {
+      background: #ffedd3;
+      color: #814910;
+    }
+    .item {
+      padding: 14px 0;
+      border-top: 1px solid #e3e8e3;
+      align-items: center;
+    }
+    .grow {
+      flex: 1;
+      min-width: min(210px, 100%);
+      overflow-wrap: anywhere;
+    }
+    details details,
+    section details {
+      border: 0;
+      background: #f6f8f4;
+      padding: 15px;
+      margin: 6px 0 15px;
+      overflow-wrap: anywhere;
+    }
+    details p {
+      margin-top: 12px;
+    }
+    a {
+      color: #165b50;
+    }
+    #notice {
+      margin-top: 12px;
+      color: #8c3313;
+    }
+    textarea {
+      min-height: 120px;
+    }
+    li {
+      margin: 8px 0;
+    }
+    #meter {
+      height: 8px;
+      border-radius: 8px;
+      background: #486962;
+      margin: 16px 0;
+    }
+    #fill {
+      background: #c4f488;
+      border-radius: 8px;
+      height: 100%;
+    }
+    button {
+      touch-action: manipulation;
+    }
+
+    body {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    nav {
+      position: fixed;
+      z-index: 1;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      box-shadow: 0 -2px 15px #173a3212;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
+    }
+    nav a {
+      padding: 12px 8px;
+      border-radius: 12px;
+      text-decoration: none;
+      text-align: center;
+      font-weight: 650;
+      font-size: 14px;
+      flex: 1;
+      max-width: 175px;
+      background: #edf3ed;
+    }
+    nav a:first-child {
+      background: #153e38;
+      color: white;
+    }
+    button,
+    a.btn,
+    summary {
+      min-height: 44px;
+    }
+    summary {
+      padding: 10px 0;
+    }
+    #progress {
+      color: #c4f488;
+      font-size: 18px;
+      font-weight: 700;
+      margin: 6px 0;
+    }
+    select {
+      display: block;
+      width: 100%;
+      color: #153e38;
+      border: 1px solid #b6cec2;
+      border-radius: 10px;
+      background: white;
+      padding: 12px;
+      font: inherit;
+      font-size: 16px;
+      margin: 10px 0 18px;
+    }
+    select[data-state="2"] {
+      background: #dcf7b8;
+    }
+    select[data-state="1"] {
+      background: #ffebc9;
+    }
+    ol {
+      padding-left: 19px;
+    }
+    #list a.btn {
+      display: inline-block;
+      margin: 8px 0;
+    }
+    @media (max-width: 590px) {
+      main {
+        padding: 3px 12px;
+      }
+      header,
+      section,
+      details {
+        padding: 16px;
+        margin: 10px 0;
+      }
+      h1 {
+        margin-bottom: 0;
+      }
+      form,
+      .row {
+        gap: 8px;
+      }
+      #entry label {
+        min-width: 0;
+      }
+      #entry .wide,
+      #save,
+      #demo {
+        flex-basis: 100%;
+      }
+      #entry label {
+        font-size: 12px;
+      }
+      #entry input {
+        padding: 12px 6px;
+      }
+      .item .grow {
+        flex-basis: 100%;
+      }
+      .item button {
+        font-size: 13px;
+        padding: 8px;
+      }
+      .item .tag {
+        margin-right: auto;
+      }
+      #plan h2 {
+        flex-basis: 100%;
+      }
+      #plan details {
+        padding: 11px;
+      }
+      #cap,
+      .muted {
+        font-size: 13px;
+      }
+      #total {
+        font-size: 14px;
+      }
+      #list textarea {
+        font-size: 16px;
+      }
+      #list button.primary {
+        margin-right: 6px;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <body>
+    <section id="gate" style="max-width: 490px; margin: 30px auto">
+      <h1>Radar de produtos</h1>
+      <form id="auth" hidden>
+        <label style="flex-basis: 100%"
+          >E-mail<input
+            type="email"
+            id="email"
+            required
+            autocomplete="username" /></label
+        ><label style="flex-basis: 100%"
+          >Senha<input
+            type="password"
+            id="password"
+            required
+            autocomplete="current-password" /></label
+        ><button class="green">Entrar</button>
+      </form>
+      <p role="status" id="msg">Carregando…</p>
+      <button id="reload" hidden>Recarregar</button>
+    </section>
+    <div id="workspace" hidden>
+      <nav>
+        <a href="#plan">Pauta</a><a href="#add">+ Produto</a
+        ><a href="#filters">Filtros</a><a href="#top">Hoje</a>
+      </nav>
+      <main id="top">
+        <div class="row" style="align-items: center">
+          <small class="grow" role="status" id="sync"></small
+          ><button id="retry" hidden>Salvar</button
+          ><button id="logout" hidden>Sair</button>
+        </div>
+        <header>
+          <small>SHOPEE VÍDEO &nbsp; / &nbsp; PAUTA DIÁRIA</small>
+          <h1>Radar de produtos</h1>
+          <div id="progress" role="status"></div>
+          <div id="total"></div>
+          <div id="meter"><div id="fill"></div></div>
+          <div id="cap"></div>
+        </header>
+        <section id="shop" hidden style="overflow-wrap: anywhere">
+          <h2>Ofertas da Shopee</h2>
+          <form id="offerSearch">
+            <label class="wide"
+              >Busca por palavra-chave<input
+                type="search"
+                id="keyword"
+                maxlength="80"
+                placeholder="Ex. organizador ou deixe em branco" /></label
+            ><button class="green" id="consult">Buscar ofertas</button
+            ><button type="button" id="cached">Última busca diária</button>
+          </form>
+          <p class="muted" style="margin-top: 12px">
+            Cada página vem ordenada por comissão. Ao importar, confira os
+            números de afiliados e vídeos. O link de consulta abre o produto sem
+            rastreamento de afiliado.
+          </p>
+          <div id="resultsStatus" role="status"></div>
+          <div id="offers"></div>
+          <button id="nextOffers" hidden>Próxima página</button>
+        </section>
+        <section id="daily" hidden style="overflow-wrap: anywhere">
+          <div class="row" style="align-items: center">
+            <h2 class="grow">Seleção na nuvem</h2>
+            <button id="refresh">Atualizar</button>
+          </div>
+          <div id="dailyReport" aria-live="polite">Consultando…</div>
+          <a href="#plan">Ver pauta atual e prompts</a>
+        </section>
+        <section id="add">
+          <h2>Cadastro rápido</h2>
+          <p class="muted">
+            Use os números da Shopee. Em “Vídeos”, conte os exibidos em “Aprenda
+            com outros criadores”. Se o dado estiver indisponível, deixe em
+            branco. Use zero só quando confirmado.
+          </p>
+          <form id="entry">
+            <label class="wide"
+              >Nome do produto<input
+                id="nome"
+                required
+                maxlength="100"
+                placeholder="Ex. Organizador de gaveta"
+            /></label>
+            <label
+              >Afiliados<input
+                id="af"
+                type="number"
+                inputmode="numeric"
+                min="0" /></label
+            ><label
+              >Vídeos<input
+                id="vd"
+                type="number"
+                inputmode="numeric"
+                min="0" /></label
+            ><label
+              >Comissão (%)<input
+                id="pct"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="100"
+                step=".01"
+                required
+            /></label>
+            <label style="flex-basis: 100%"
+              >Detalhe confirmado na foto ou no anúncio<input
+                id="det"
+                placeholder="Opcional • Ex. Divisórias removíveis"
+                maxlength="160"
+            /></label>
+            <button class="green" id="save">Adicionar produto</button
+            ><button type="button" id="cancel" hidden>Cancelar edição</button
+            ><button type="button" id="demo">
+              Testar com exemplos fictícios
+            </button>
+          </form>
+          <div id="notice" role="status"></div>
+        </section>
+        <details id="filters">
+          <summary>Filtros e créditos do Flow</summary>
+          <div class="row" id="config">
+            <label
+              >Máx. afiliados<input
+                type="number"
+                inputmode="numeric"
+                id="ma"
+                min="0"
+                value="30" /></label
+            ><label
+              >Máx. vídeos<input
+                type="number"
+                inputmode="numeric"
+                id="mv"
+                min="0"
+                value="10" /></label
+            ><label
+              >Comissão mín. (%)<input
+                type="number"
+                inputmode="numeric"
+                id="mc"
+                min="0"
+                max="100"
+                step=".01"
+                value="15" /></label
+            ><label
+              >Créditos do dia<input
+                type="number"
+                inputmode="numeric"
+                id="saldo"
+                min="0"
+                value="50" /></label
+            ><label
+              >Créditos por clipe<input
+                type="number"
+                inputmode="numeric"
+                id="custo"
+                min="1"
+                value="10"
+            /></label>
+          </div>
+          <p class="muted" style="margin-top: 12px">
+            Limites iniciais sugeridos. Entre os aprovados, priorizamos menos
+            afiliados, depois menos vídeos e, em caso de empate, maior comissão.
+            Confira se há demanda antes de gastar créditos.
+          </p>
+          <p class="muted">
+            Estimativa para um clipe de 8 s por produto com Veo 3.1 Lite.
+            Confirme o saldo e o custo nas
+            <a
+              href="https://support.google.com/flow/answer/16526234?hl=pt-BR"
+              target="_blank"
+              rel="noopener"
+              >configurações do Flow</a
+            >. Informe a cota reservada ao planejamento do dia. O contador de
+            produção é manual e reinicia na mudança de data.
+          </p>
+        </details>
+        <details>
+          <summary>Personalizar o prompt do Flow</summary>
+          <p>
+            Adapte o texto usado por vocês. Mantenha os campos {produto} e
+            {detalhe}.
+          </p>
+          <textarea id="tpl" rows="6"></textarea
+          ><button id="reset">Restaurar sugestão</button>
+        </details>
+        <section id="plan">
+          <div class="row" style="align-items: center; margin-bottom: 16px">
+            <h2 class="grow">Pauta de hoje</h2>
+            <button class="green" id="download">Baixar pauta (.txt)</button
+            ><a
+              class="btn"
+              href="https://labs.google/fx/tools/flow"
+              target="_blank"
+              rel="noopener"
+              >Abrir Flow ↗</a
+            >
+          </div>
+          <p class="muted">
+            Até cinco produtos, com quatro ideias por produto. Uma usa o Flow e
+            três exigem material próprio ou autorizado. Revise a fidelidade ao
+            produto, identifique a publicidade e siga as regras da Shopee sobre
+            IA e conteúdo repetitivo.
+          </p>
+          <div id="list"></div>
+        </section>
+        <p class="muted">
+          Confira o indicador de salvamento no topo. Baixe a pauta para guardar
+          uma cópia. A seleção é uma preferência de ordenação e não prevê
+          vendas. Sem conexão automática com a Shopee ou o Flow.
+        </p>
+      </main>
+    </div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

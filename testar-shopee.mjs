@@ -1,0 +1,33 @@
+import { offers } from "./supabase/functions/shopee-ofertas/handler.mjs";
+
+const app = process.env.SHOPEE_APP_ID?.trim();
+const secret = process.env.SHOPEE_APP_SECRET?.trim();
+const keyword = (process.env.SHOPEE_KEYWORD ?? "tapete").trim();
+
+const messages = {
+  credenciais: "A Shopee recusou a autenticação. Confira o AppID e o App Secret.",
+  consulta: "A Shopee recusou a consulta GraphQL productOfferV2.",
+  formato: "A Shopee respondeu em um formato diferente do esperado.",
+  limite: "A Shopee atingiu o limite de consultas.",
+  shopee: "A API da Shopee retornou um erro HTTP.",
+};
+
+if (!app || !secret) {
+  console.error("Configure os secrets SHOPEE_APP_ID e SHOPEE_APP_SECRET.");
+  process.exitCode = 1;
+} else if (!keyword || keyword.length > 80) {
+  console.error("Informe uma palavra-chave de 1 a 80 caracteres.");
+  process.exitCode = 1;
+} else {
+  try {
+    const { items, more } = await offers({ app, secret, keyword });
+    console.log(`Consulta aceita. Ofertas válidas na primeira página: ${items.length}.`);
+    console.log(`Há outra página: ${more ? "sim" : "não"}.`);
+  } catch (error) {
+    const message = Object.hasOwn(messages, error?.message)
+      ? messages[error.message]
+      : "A chamada HTTPS à Shopee falhou.";
+    console.error(message);
+    process.exitCode = 1;
+  }
+}

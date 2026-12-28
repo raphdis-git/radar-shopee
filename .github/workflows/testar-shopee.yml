@@ -1,0 +1,33 @@
+name: Testar busca real da Shopee
+
+on:
+  workflow_dispatch:
+    inputs:
+      keyword:
+        description: Palavra-chave da busca
+        required: true
+        default: tapete
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Rodar testes simulados da busca
+        run: node test-offers.mjs
+      - name: Consultar a API de Afiliados
+        run: node testar-shopee.mjs
+        env:
+          SHOPEE_KEYWORD: ${{ inputs.keyword }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}

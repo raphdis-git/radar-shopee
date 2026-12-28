@@ -1,0 +1,5 @@
+project_id = "radar"
+# A função valida o token pelo Auth e exige o UUID do titular.
+# O agendador usa uma chave independente, restrita à atualização de ofertas.
+[functions.shopee-ofertas]
+verify_jwt = false

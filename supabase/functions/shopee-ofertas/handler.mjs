@@ -79,9 +79,12 @@ export async function queryShopee({ app, secret, query }, send = fetch) {
   return result;
 }
 
+function normalizeOfferName(value) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
 export async function offers({ app, secret, keyword, page = 1 }, send = fetch) {
-  const args = ["page: " + page, keyword ? "limit: 10" : "limit: 30"];
-  if (keyword) args.push("keyword: " + JSON.stringify(keyword), "sortType: 1");
+  const args = ["page: " + page, "limit: 10"];
   const query =
     "query { productOfferV2(" +
     args.join(", ") +
@@ -95,10 +98,13 @@ export async function offers({ app, secret, keyword, page = 1 }, send = fetch) {
     if (item) unique.set(item.id, item);
   }
   if (data.nodes.length && !unique.size) problem("formato");
+  const term = normalizeOfferName(keyword ?? "");
+  const items = [...unique.values()].filter(
+    (item) => normalizeOfferName(item.nome).includes(term),
+  );
   return {
-    items: [...unique.values()].sort(
-      (a, b) => b.pct - a.pct || (b.vendas ?? 0) - (a.vendas ?? 0),
-    ),
+    items: items.sort((a, b) => b.pct - a.pct || (b.vendas ?? 0) - (a.vendas ?? 0)),
+    scanned: unique.size,
     more: data.pageInfo?.hasNextPage === true,
   };
 }

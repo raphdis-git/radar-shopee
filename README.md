@@ -2,7 +2,7 @@
  
 Para consultar ofertas, consulte [Ativar a Shopee](SHOPEE.md). A consulta diária opcional requer configuração separada.
 
-Painel para celular. Seleciona até cinco produtos e planeja um clipe do Flow e três roteiros de edição por produto. O total de 20 é uma meta de ideias. A criação no Flow, a conferência dos indicadores de concorrência e a publicação na Shopee continuam manuais. Revise o saldo e as regras das plataformas antes de produzir.
+Painel para celular. Começa com três filtros ajustáveis: até 10 afiliados, até 3 vídeos e comissão mínima de 15%. Na lista de ofertas, o Radar prioriza vendas e marca contagens indisponíveis como pendentes. A pauta separada planeja um clipe do Flow e três roteiros de edição por produto selecionado.
 
 ## Testar sem conta
 
@@ -15,7 +15,7 @@ npm run build
 python3 -m http.server 8080 --directory dist --bind 127.0.0.1
 ```
 
-Abra http://127.0.0.1:8080 e toque em Testar com exemplos fictícios. Sem variáveis de ambiente, a versão local grava no navegador. Os testes usam PostgreSQL local via PGlite, com usuários simulados. O modo local não envia dados ao Supabase nem transfere cadastros do antigo HTML.
+Abra http://127.0.0.1:8080 e toque em **Ver produtos de exemplo**. Ajuste os três filtros e confira como a lista muda. A versão local grava no navegador. Os testes usam PostgreSQL local via PGlite, com usuários simulados.
 
 ## Preparar o Supabase
 

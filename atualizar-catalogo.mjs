@@ -16,8 +16,8 @@ async function updateCatalog() {
     const maxPages = 20;
     for (let page = 1; page <= maxPages; page++) {
       const result = await offers({ app, secret, page });
-      for (const { id, nome } of result.items) {
-        catalog.set(id, { id, name: nome });
+      for (const { id, nome, pct } of result.items) {
+        catalog.set(id, { id, name: nome, commissionPct: pct });
       }
       if (!result.more) break;
     }

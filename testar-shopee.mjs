@@ -61,13 +61,14 @@ if (!app || !secret) {
     console.error(message);
     process.exitCode = 1;
     if (error?.message === "consulta") {
-      console.log("Tentando uma consulta reduzida com a mesma palavra-chave.");
-      const query = `query { productOfferV2(page: 1, limit: 10, keyword: ${JSON.stringify(keyword)}) { nodes { itemId productName } } }`;
+      console.log("Testando a busca pelo ID de exemplo da documentação da Shopee.");
+      const query =
+        "query { productOfferV2(itemId: 17979995178) { nodes { itemId commissionRate } } }";
       try {
         const result = await queryShopee({ app, secret, query }, sendWithDiagnostics);
         const nodes = result.data?.productOfferV2?.nodes;
         if (!Array.isArray(nodes)) throw Error("formato");
-        console.log(`Consulta reduzida aceita. Ofertas na primeira página: ${nodes.length}.`);
+        console.log(`Consulta por ID aceita. Ofertas retornadas: ${nodes.length}.`);
       } catch (diagnosticError) {
         console.error(
           Object.hasOwn(messages, diagnosticError?.message)

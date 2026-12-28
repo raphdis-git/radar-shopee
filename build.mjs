@@ -1,19 +1,17 @@
 import { build } from "esbuild";
-import { cpSync } from "node:fs";
-const url = process.env.SUPABASE_URL || "",
-  key = process.env.SUPABASE_PUBLISHABLE_KEY || "";
-if (
-  (url || key) &&
-  (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
-    !key.startsWith("sb_publishable_"))
-)
-  throw Error("Confira SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY");
+import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+
 cpSync("public", "dist", { recursive: true });
-await build({
+const result = await build({
   entryPoints: ["app.js"],
   bundle: true,
-  outfile: "dist/app.js",
+  write: false,
   minify: true,
-  define: { PROJECT_URL: JSON.stringify(url), PUBLIC_KEY: JSON.stringify(key) },
 });
+const script = result.outputFiles[0].contents;
+const version = createHash("sha256").update(script).digest("hex").slice(0, 12);
+writeFileSync("dist/app.js", script);
+const html = readFileSync("dist/index.html", "utf8");
+writeFileSync("dist/index.html", html.replace("./app.js", "./app.js?v=" + version));
 

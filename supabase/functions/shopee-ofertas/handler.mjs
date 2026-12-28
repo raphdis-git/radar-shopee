@@ -37,13 +37,7 @@ function mapOffer(n) {
     url: "https://shopee.com.br/product/" + shop + "/" + id,
   };
 }
-export async function offers({ app, secret, keyword, page = 1 }, send = fetch) {
-  const args = ["page: " + page, "limit: 30"];
-  if (keyword) args.push("keyword: " + JSON.stringify(keyword));
-  const query =
-    "query { productOfferV2(" +
-    args.join(", ") +
-    ") { nodes { itemId shopId productName commissionRate priceMin sales } pageInfo { hasNextPage } } }";
+export async function queryShopee({ app, secret, query }, send = fetch) {
   const body = JSON.stringify({ query });
   const ts = Math.floor(Date.now() / 1000);
   const digest = await crypto.subtle.digest(
@@ -82,6 +76,17 @@ export async function offers({ app, secret, keyword, page = 1 }, send = fetch) {
       problem("credenciais");
     problem("consulta");
   }
+  return result;
+}
+
+export async function offers({ app, secret, keyword, page = 1 }, send = fetch) {
+  const args = ["page: " + page, "limit: 30"];
+  if (keyword) args.push("keyword: " + JSON.stringify(keyword));
+  const query =
+    "query { productOfferV2(" +
+    args.join(", ") +
+    ") { nodes { itemId shopId productName commissionRate priceMin sales } pageInfo { hasNextPage } } }";
+  const result = await queryShopee({ app, secret, query }, send);
   const data = result.data?.productOfferV2;
   if (!Array.isArray(data?.nodes)) problem("formato");
   const unique = new Map();
@@ -193,3 +198,4 @@ export async function handle(req, env, send = fetch) {
     return reply(502, { error: code });
   }
 }
+

@@ -1,4 +1,4 @@
-import { offers } from "./supabase/functions/shopee-ofertas/handler.mjs";
+import { offers, queryShopee } from "./supabase/functions/shopee-ofertas/handler.mjs";
 
 const app = process.env.SHOPEE_APP_ID?.trim();
 const secret = process.env.SHOPEE_APP_SECRET?.trim();
@@ -35,6 +35,8 @@ async function sendWithDiagnostics(url, options) {
       console.log("A API indicou um argumento obrigatório ausente ou inválido.");
     } else if (/permission|forbidden|access denied|not allowed/i.test(message)) {
       console.log("A API indicou restrição de acesso à operação.");
+    } else if (/system error|internal (server )?error|service unavailable/i.test(message)) {
+      console.log("A API descreveu a falha como erro interno ou indisponibilidade.");
     }
     if (fields.length) console.log(`Campos mencionados: ${fields.join(", ")}.`);
   }
@@ -58,6 +60,22 @@ if (!app || !secret) {
       : "A chamada HTTPS à Shopee falhou.";
     console.error(message);
     process.exitCode = 1;
+    if (error?.message === "consulta") {
+      console.log("Tentando uma consulta reduzida com a mesma palavra-chave.");
+      const query = `query { productOfferV2(page: 1, limit: 10, keyword: ${JSON.stringify(keyword)}) { nodes { itemId productName } } }`;
+      try {
+        const result = await queryShopee({ app, secret, query }, sendWithDiagnostics);
+        const nodes = result.data?.productOfferV2?.nodes;
+        if (!Array.isArray(nodes)) throw Error("formato");
+        console.log(`Consulta reduzida aceita. Ofertas na primeira página: ${nodes.length}.`);
+      } catch (diagnosticError) {
+        console.error(
+          Object.hasOwn(messages, diagnosticError?.message)
+            ? messages[diagnosticError.message]
+            : "A chamada HTTPS à Shopee falhou.",
+        );
+      }
+    }
   }
 }
 

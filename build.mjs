@@ -3,7 +3,7 @@ import { cpSync } from "node:fs";
 const url = process.env.SUPABASE_URL || "",
   key = process.env.SUPABASE_PUBLISHABLE_KEY || "";
 if (
-  (url || key || process.env.GITHUB_ACTIONS) &&
+  (url || key) &&
   (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
     !key.startsWith("sb_publishable_"))
 )
@@ -16,3 +16,4 @@ await build({
   minify: true,
   define: { PROJECT_URL: JSON.stringify(url), PUBLIC_KEY: JSON.stringify(key) },
 });
+

@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 const $ = (id) => document.getElementById(id),
   fields = ["nome", "af", "vd", "pct", "det"],
   config = ["ma", "mv", "mc", "saldo", "custo"],
-  key = "radar.mobile.v1";
+  key = "radar.mobile.v1",
+  filterVersion = 2;
 const base =
   "Crie um vídeo vertical 9:16 de 8 segundos com a foto de referência de {produto}. Preserve cor, forma, proporções e quantidade de peças. Luz natural, cenário neutro. De 0 a 2 s, comece pelo detalhe visível ({detalhe}). De 2 a 6 s, afaste a câmera devagar até revelar o produto inteiro. Termine com o produto centralizado e estável. Sem textos, promessas, acessórios extras ou resultados simulados. Narração em português brasileiro: “Reparou nesse detalhe? Veja o produto completo e confira a oferta no item marcado.”";
 let data = [],
@@ -13,7 +14,10 @@ $("tpl").value = base;
 function restore(saved) {
   if (saved && Array.isArray(saved.data)) {
     data = saved.data;
+    const previousDefaults = saved.filterVersion == null &&
+      Number(saved.ma) === 30 && Number(saved.mv) === 10 && Number(saved.mc) === 15;
     for (const id of [...config, "tpl"]) {
+      if (previousDefaults && ["ma", "mv", "mc"].includes(id)) continue;
       if (saved[id] != null) $(id).value = saved[id];
     }
   }
@@ -332,6 +336,7 @@ let owner,
 function snapshot() {
   return JSON.stringify({
     data,
+    filterVersion,
     ...Object.fromEntries([...config, "tpl"].map((k) => [k, $(k).value])),
   });
 }

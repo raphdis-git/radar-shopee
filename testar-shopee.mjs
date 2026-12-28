@@ -61,20 +61,28 @@ if (!app || !secret) {
     console.error(message);
     process.exitCode = 1;
     if (error?.message === "consulta") {
-      console.log("Testando a busca pelo ID de exemplo da documentação da Shopee.");
-      const query =
-        "query { productOfferV2(itemId: 17979995178) { nodes { itemId commissionRate } } }";
-      try {
-        const result = await queryShopee({ app, secret, query }, sendWithDiagnostics);
-        const nodes = result.data?.productOfferV2?.nodes;
-        if (!Array.isArray(nodes)) throw Error("formato");
-        console.log(`Consulta por ID aceita. Ofertas retornadas: ${nodes.length}.`);
-      } catch (diagnosticError) {
-        console.error(
-          Object.hasOwn(messages, diagnosticError?.message)
-            ? messages[diagnosticError.message]
-            : "A chamada HTTPS à Shopee falhou.",
-        );
+      const keywordArg = "keyword: " + JSON.stringify(keyword);
+      const checks = [
+        ["Somente palavra-chave", keywordArg],
+        ["Palavra-chave com ordenação", keywordArg + ", sortType: 1"],
+        ["Listagem sem palavra-chave", "page: 1, limit: 10"],
+      ];
+      for (const [label, args] of checks) {
+        console.log(label);
+        const query = `query { productOfferV2(${args}) { nodes { itemId commissionRate } } }`;
+        try {
+          const result = await queryShopee({ app, secret, query }, sendWithDiagnostics);
+          const nodes = result.data?.productOfferV2?.nodes;
+          if (!Array.isArray(nodes)) throw Error("formato");
+          console.log(`Consulta aceita. Ofertas retornadas: ${nodes.length}.`);
+        } catch (diagnosticError) {
+          console.error(
+            Object.hasOwn(messages, diagnosticError?.message)
+              ? messages[diagnosticError.message]
+              : "A chamada HTTPS à Shopee falhou.",
+          );
+          if (["credenciais", "limite"].includes(diagnosticError?.message)) break;
+        }
       }
     }
   }

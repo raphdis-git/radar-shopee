@@ -11,25 +11,26 @@ let data = [],
   output = "";
 $("tpl").value = base;
 function restore(saved) {
-  if (saved) {
+  if (saved && Array.isArray(saved.data)) {
     data = saved.data;
-    for (let id of [...config, "tpl"]) $(id).value = saved[id];
+    for (const id of [...config, "tpl"]) {
+      if (saved[id] != null) $(id).value = saved[id];
+    }
   }
 }
 const examples = [
-  ["Organizador de gaveta", 4, 2, 22, "Divisórias internas"],
-  ["Garrafa", 12, 3, 21, "Alça na tampa"],
-  ["Necessaire", 2, 1, 18, "Zíper duplo"],
-  ["Luminária", 7, 6, 24, "Base circular"],
-  ["Estojo", 8, 0, 20, "Bolso externo"],
-  ["Bolsa", 45, 14, 25, "Alça lateral"],
-].map(([nome, af, vd, pct, det]) => ({ nome, af, vd, pct, det, demo: true }));
+  ["Organizador de gaveta", 4, 2, 22, 320, "Divisórias internas"],
+  ["Garrafa", 12, 3, 21, 470, "Alça na tampa"],
+  ["Necessaire", 2, 1, 18, 250, "Zíper duplo"],
+  ["Luminária", 7, 6, 24, 510, "Base circular"],
+  ["Estojo", 8, 0, 20, 380, "Bolso externo"],
+  ["Bolsa", 45, 14, 25, 640, "Alça lateral"],
+].map(([nome, af, vd, pct, vendas, det]) => ({ nome, af, vd, pct, vendas, det, demo: true }));
 function clearEdit() {
-  pendingId = null;
   edit = -1;
   $("entry").reset();
   $("cancel").hidden = true;
-  $("save").textContent = "Adicionar produto";
+  $("add").hidden = true;
 }
 $("cancel").onclick = clearEdit;
 $("entry").onsubmit = (e) => {
@@ -44,28 +45,33 @@ $("entry").onsubmit = (e) => {
         : $(id).value.trim(),
     ]),
   );
-  if (!p.nome) return;
-  if (pendingId) p.shopeeId = pendingId;
+  if (!p.nome || edit < 0) return;
   p.conferido = new Date().toLocaleDateString("pt-BR", {
     timeZone: "America/Sao_Paulo",
   });
-  if (edit < 0) data.push(p);
-  else data[edit] = { ...data[edit], ...p };
+  data[edit] = { ...data[edit], ...p };
   clearEdit();
   render();
   $("plan").scrollIntoView();
 };
 $("demo").onclick = () => {
-  if (data.some((p) => p.demo)) data = data.filter((p) => !p.demo);
-  else data.push(...examples.map((p) => ({ ...p })));
+  if (data.some((p) => p.demo)) {
+    data = data.filter((p) => !p.demo);
+    if (offerView?.demo) offerView = null;
+  } else {
+    data.push(...examples.map((p) => ({ ...p })));
+    offerView = { items: examples, title: "Ofertas fictícias", more: false, demo: true };
+  }
   clearEdit();
   render();
+  if (offerView?.demo) $("shop").scrollIntoView();
 };
 $("reset").onclick = () => {
   $("tpl").value = base;
   render();
 };
 $("tpl").oninput = $("config").oninput = render;
+$("offerFilters").oninput = render;
 function el(root, tag, txt, cl) {
   let n = document.createElement(tag);
   n.textContent = txt;
@@ -148,7 +154,9 @@ function render() {
   progress();
   $("demo").textContent = data.some((p) => p.demo)
     ? "Remover exemplos"
-    : "Testar com exemplos fictícios";
+    : "Ver produtos de exemplo";
+  $("shop").hidden = !client && !offerView?.demo;
+  if (offerView) renderOffers();
   const [a, v, c, s, g] = config.map((k) => Number($(k).value)),
     valid = config.every((k) => $(k).value !== "" && $(k).checkValidity());
   let rows = data
@@ -200,7 +208,7 @@ function render() {
     el(
       list,
       "p",
-      "Adicione produtos ou teste com exemplos fictícios.",
+      "Teste os filtros com exemplos fictícios para ver uma pauta.",
       "muted",
     );
   $("download").disabled = !num;
@@ -227,6 +235,7 @@ function render() {
       edit = p.i;
       for (let k of fields) $(k).value = p[k] ?? "";
       $("cancel").hidden = false;
+      $("add").hidden = false;
       $("save").textContent = "Salvar edição";
       $("nome").focus();
     };
@@ -462,16 +471,38 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) fetchDaily();
 });
 
-let pendingId = null,
-  lastKeyword = "",
+let offerView = null,
   lastPage = 1;
 function showOffers(items, title, more = false) {
+  offerView = { items, title, more, demo: false };
+  renderOffers();
+}
+function renderOffers() {
+  const { items, title, more, demo } = offerView;
   const list = $("offers");
   list.replaceChildren();
-  $("resultsStatus").textContent = title + " · " + items.length + " ofertas";
   $("nextOffers").hidden = !more || lastPage >= 100;
-  for (const item of items) {
-    if (!/^\d+\.\d+$/.test(item.id)) continue;
+  const filterIds = ["ma", "mv", "mc"];
+  if (filterIds.some((id) => !$(id).checkValidity())) {
+    $("resultsStatus").textContent = "Preencha os três filtros com valores válidos.";
+    return;
+  }
+  const [maxAf, maxVd, minPct] = filterIds.map((id) => Number($(id).value));
+  const saved = new Map(data.filter((p) => p.shopeeId).map((p) => [p.shopeeId, p]));
+  const candidates = items
+    .map((item) => {
+      const known = demo ? item : saved.get(item.id);
+      return { ...item, af: known?.af, vd: known?.vd };
+    })
+    .filter((item) =>
+      item.pct >= minPct &&
+      (item.af == null || item.af <= maxAf) &&
+      (item.vd == null || item.vd <= maxVd),
+    )
+    .sort((a, b) => (b.vendas ?? -1) - (a.vendas ?? -1) || b.pct - a.pct);
+  $("resultsStatus").textContent = title + " · " + candidates.length + " ofertas";
+  for (const item of candidates) {
+    if (!demo && !/^\d+\.\d+$/.test(item.id)) continue;
     let line = el(list, "div", "", "item");
     el(line, "strong", item.nome);
     const price =
@@ -482,43 +513,23 @@ function showOffers(items, title, more = false) {
             style: "currency",
             currency: "BRL",
           });
-    el(line, "p", price + " · Vendas: " + (item.vendas ?? "—"), "muted");
-    const ok = item.pct >= Number($("mc").value);
+    el(line, "p", (demo ? "" : price + " · ") + "Vendas: " + (item.vendas ?? "—"), "muted");
     el(
       line,
       "span",
-      item.pct.toLocaleString("pt-BR") +
-        "% de comissão" +
-        (ok ? "" : " · Abaixo do filtro"),
-      ok ? "tag" : "tag warn",
+      item.pct.toLocaleString("pt-BR") + "% de comissão",
+      "tag",
     );
+    const pending = item.af == null || item.vd == null;
+    el(line, "p", pending ? "Concorrência a confirmar" : item.af + " afiliados · " + item.vd + " vídeos",
+      pending ? "tag warn" : "muted");
+    if (demo) continue;
     const actions = el(line, "div", "", "row");
     actions.style.marginTop = "10px";
     let link = el(actions, "a", "Ver produto ↗", "btn");
     link.href = "https://shopee.com.br/product/" + item.id.replace(".", "/");
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    const btn = el(
-      actions,
-      "button",
-      data.some((p) => p.shopeeId === item.id)
-        ? "Revisar cadastro"
-        : "Importar",
-      "green",
-    );
-    btn.onclick = () => {
-      clearEdit();
-      edit = data.findIndex((p) => p.shopeeId === item.id);
-      const prev = data[edit];
-      pendingId = item.id;
-      for (const k of fields) $(k).value = prev?.[k] ?? "";
-      $("nome").value = item.nome;
-      $("pct").value = item.pct;
-      $("cancel").hidden = false;
-      $("save").textContent = prev ? "Atualizar produto" : "Salvar oferta";
-      $("add").scrollIntoView();
-      $("af").focus();
-    };
   }
 }
 const reasons = {
@@ -533,11 +544,12 @@ const reasons = {
   formato: "A resposta da Shopee não tem o formato esperado.",
 };
 async function findOffers(mode) {
-  const keyword = mode === "next" ? lastKeyword : $("keyword").value.trim();
+  if (!client || $("consult").disabled) return;
   const page = mode === "next" ? lastPage + 1 : 1;
   const buttons = ["nextOffers", "consult", "cached"];
   for (const id of buttons) $(id).disabled = true;
   $("resultsStatus").textContent = "Consultando…";
+  offerView = null;
   $("offers").replaceChildren();
   $("nextOffers").hidden = true;
   try {
@@ -564,7 +576,7 @@ async function findOffers(mode) {
     }
     const { data: body, error } = await client.functions.invoke(
       "shopee-ofertas",
-      { body: { keyword, page } },
+      { body: { keyword: "", page } },
     );
     if (error) {
       const info = await error.context?.json?.().catch(() => null);
@@ -574,12 +586,9 @@ async function findOffers(mode) {
       return;
     }
     lastPage = page;
-    lastKeyword = keyword;
     showOffers(
       body.items,
-      (keyword ? 'Filtro "' + keyword + '"' : "Geral") +
-        " · Página " + page +
-        (keyword && Number.isInteger(body.scanned) ? " · " + body.scanned + " analisadas nesta página" : ""),
+      "Página " + page,
       body.more,
     );
   } catch {
@@ -596,7 +605,11 @@ $("nextOffers").onclick = () => findOffers("next");
 $("cached").onclick = () => findOffers("cached");
 
 function openApp() {
-  $("shop").hidden = !client;
+  $("offerSearch").hidden = !client;
+  $("demo").hidden = Boolean(client);
+  if (!client && data.some((p) => p.demo)) {
+    offerView = { items: data.filter((p) => p.demo), title: "Ofertas fictícias", more: false, demo: true };
+  }
   previous = snapshot();
   $("gate").hidden = true;
   $("workspace").hidden = false;
@@ -605,6 +618,7 @@ function openApp() {
     client ? "Conta conectada · Supabase" : "Modo local · só neste navegador",
   );
   render();
+  if (client) findOffers("first");
 }
 $("reload").onclick = () => location.reload();
 async function load(user) {
